@@ -92,3 +92,7 @@ UI-01 through UI-08 were completed and verified in the refreshed native captures
   coverage and publish with no arguments after implementation; document any
   host/device limitation. Keep previously deferred unfamiliar-player studies
   separate from this implementation acceptance gate.
+
+## Settings and display
+
+- [ ] Add a visible Fullscreen toggle to Settings and persist/apply the player's display preference.
