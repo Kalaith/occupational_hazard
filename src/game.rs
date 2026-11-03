@@ -10,7 +10,15 @@ use crate::{
     ui::{self, UiAction},
 };
 use macroquad::prelude::*;
-use macroquad_toolkit::{assets::AssetManager, persistence};
+#[cfg(not(target_arch = "wasm32"))]
+use macroquad::window::set_fullscreen;
+use macroquad_toolkit::{
+    assets::AssetManager,
+    persistence,
+    settings::{GameSettings, SETTINGS_KEY},
+};
+
+const GAME_NAME: &str = "occupational_hazard";
 
 fn load_preferences() -> ((bool, bool), Option<String>) {
     if !persistence::slot_exists("occupational_hazard", "preferences") {
@@ -23,6 +31,29 @@ fn load_preferences() -> ((bool, bool), Option<String>) {
             (
                 (false, false),
                 Some(format!("Preferences could not be loaded: {error}")),
+            )
+        }
+    }
+}
+
+fn load_window_settings(capture: bool) -> (GameSettings, Option<String>) {
+    let defaults = GameSettings {
+        fullscreen: !capture && !cfg!(target_arch = "wasm32"),
+        ..Default::default()
+    };
+    if capture {
+        return (defaults, None);
+    }
+    if !persistence::slot_exists(GAME_NAME, SETTINGS_KEY) {
+        return (defaults, None);
+    }
+    match GameSettings::load_with_defaults(GAME_NAME, &defaults) {
+        Ok(settings) => (settings, None),
+        Err(error) => {
+            eprintln!("Display settings could not be loaded: {error}");
+            (
+                defaults,
+                Some(format!("Display settings could not be loaded: {error}")),
             )
         }
     }
@@ -106,6 +137,8 @@ pub struct Game {
     pub report_page: usize,
     pub board_page: usize,
     pub feedback: Feedback,
+    pub window_settings: GameSettings,
+    pub fullscreen_active: bool,
     pub has_save: bool,
     pub confirm_new: bool,
     pub victory: bool,
@@ -145,6 +178,14 @@ impl Game {
             });
         }
         let (preferences, preference_notice) = load_preferences();
+        let capture_mode = macroquad_toolkit::capture::capture_requested("OCCUPATIONAL_HAZARD");
+        let (window_settings, settings_notice) = load_window_settings(capture_mode);
+        let fullscreen_active =
+            !capture_mode && !cfg!(target_arch = "wasm32") && window_settings.fullscreen;
+        #[cfg(not(target_arch = "wasm32"))]
+        if !capture_mode {
+            set_fullscreen(fullscreen_active);
+        }
         macroquad_toolkit::ui::set_ui_text_scale(if preferences.1 { 1.15 } else { 1.0 });
         Self {
             hq: crate::headquarters::Headquarters {
@@ -169,11 +210,13 @@ impl Game {
             board_page: 0,
             feedback: {
                 let mut feedback = Feedback::default();
-                if let Some(notice) = preference_notice {
+                if let Some(notice) = preference_notice.or(settings_notice) {
                     feedback.error(notice);
                 }
                 feedback
             },
+            window_settings,
+            fullscreen_active,
             has_save: persistence::slot_exists("occupational_hazard", "guild"),
             confirm_new: false,
             victory: false,
@@ -181,7 +224,7 @@ impl Game {
             review_details: false,
             confirm_day: false,
             help_page: None,
-            capture: false,
+            capture: capture_mode,
             pending: None,
         }
     }

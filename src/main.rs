@@ -7,7 +7,9 @@ use occupational_hazard::game::Game;
 fn window_conf() -> Conf {
     let mut config =
         capture::capture_window_conf("OCCUPATIONAL_HAZARD", "Occupational Hazard", 1280, 720);
-    config.fullscreen = !capture::capture_requested("OCCUPATIONAL_HAZARD");
+    // Start windowed so GameSettings can apply the saved native preference.
+    // Captures stay deterministic and windowed.
+    config.fullscreen = false;
     config.window_resizable = true;
     config
 }

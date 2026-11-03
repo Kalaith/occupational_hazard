@@ -6,7 +6,10 @@ use crate::{
     tutorial::Lesson,
     ui::UiAction,
 };
-use macroquad::prelude::{is_key_pressed, KeyCode};
+use macroquad::{
+    prelude::{is_key_pressed, KeyCode},
+    window::set_fullscreen,
+};
 use macroquad_toolkit::persistence;
 
 pub(super) fn update(game: &mut Game, dt: f32) {
@@ -51,6 +54,7 @@ fn apply_action(game: &mut Game, action: UiAction) -> bool {
         }
         UiAction::ReducedMotion => toggle_motion(game),
         UiAction::TextSize => toggle_text_size(game),
+        UiAction::ToggleFullscreen => toggle_fullscreen(game),
         UiAction::SkipMotion => game.hq.transition = None,
         UiAction::ReportList => game.report_detail = false,
         UiAction::ReportPage(page) => game.report_page = page,
@@ -151,6 +155,21 @@ fn toggle_text_size(game: &mut Game) {
     game.hq.large_text = !game.hq.large_text;
     macroquad_toolkit::ui::set_ui_text_scale(if game.hq.large_text { 1.15 } else { 1.0 });
     game.save_preferences();
+}
+
+fn toggle_fullscreen(game: &mut Game) {
+    game.fullscreen_active = !game.fullscreen_active;
+    game.window_settings.fullscreen = game.fullscreen_active;
+    set_fullscreen(game.fullscreen_active);
+    if !game.capture {
+        if let Err(error) = game.window_settings.save("occupational_hazard") {
+            game.feedback.error(
+                game.guild
+                    .text
+                    .format("action.preferences_save_failed", &[("error", error)]),
+            );
+        }
+    }
 }
 
 fn apply_purchase(game: &mut Game, purchase: crate::services::Purchase) {

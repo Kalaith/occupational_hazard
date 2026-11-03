@@ -41,6 +41,8 @@ pub const REQUIRED_TEXT_KEYS: &[&str] = &[
     "menu.close",
     "menu.text_large",
     "menu.text_standard",
+    "menu.fullscreen_on",
+    "menu.fullscreen_off",
     "room.common",
     "room.assignments",
     "room.recovery",

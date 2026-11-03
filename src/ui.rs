@@ -31,6 +31,7 @@ pub enum UiAction {
     ReturnSection(usize),
     ReducedMotion,
     TextSize,
+    ToggleFullscreen,
     SkipMotion,
     ReportList,
     ReportPage(usize),
@@ -94,7 +95,7 @@ fn menu(game: &Game) -> Option<UiAction> {
     let copy = &game.guild.text;
     let w = (screen_width() - 32.0).min(440.0);
     let x = (screen_width() - w) / 2.0;
-    let height = (screen_height() - 24.).min(490.);
+    let height = (screen_height() - 24.).min(520.);
     let y = (screen_height() - height) / 2.0;
     panel(Rect::new(x, y, w, height), PANEL);
     label(
@@ -132,12 +133,20 @@ fn menu(game: &Game) -> Option<UiAction> {
             },
             UiAction::TextSize,
         ),
+        (
+            if game.fullscreen_active {
+                copy.get("menu.fullscreen_on")
+            } else {
+                copy.get("menu.fullscreen_off")
+            },
+            UiAction::ToggleFullscreen,
+        ),
     ]
     .into_iter()
     .enumerate()
     {
         if button(
-            if height < 450. {
+            if height < 520. {
                 Rect::new(
                     x + 20. + (i % 2) as f32 * ((w - 32.) / 2.),
                     y + 104. + (i / 2) as f32 * 54.,

@@ -95,4 +95,4 @@ UI-01 through UI-08 were completed and verified in the refreshed native captures
 
 ## Settings and display
 
-- [ ] Add a visible Fullscreen toggle to Settings and persist/apply the player's display preference.
+- [x] Add a visible Fullscreen toggle to Settings and persist/apply the player's display preference.
