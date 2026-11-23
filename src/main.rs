@@ -33,6 +33,14 @@ async fn main() {
     }
 
     let mut performance = macroquad_toolkit::debug::DebugOverlay::new();
+    let mut analytics = macroquad_toolkit::analytics::GameAnalytics::start(
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/analytics.json")),
+        env!("CARGO_PKG_VERSION"),
+        true,
+        option_env!("WEBHATCHERY_ANALYTICS_SOURCE"),
+    )
+    .await;
+
     loop {
         // Developer-only measurement; no gameplay action depends on this key.
         performance.record_frame(get_frame_time());
@@ -44,6 +52,7 @@ async fn main() {
         let action = game.draw();
         game.queue_action(action);
         performance.draw(&[]);
+        analytics.update(!game.in_title && !game.settings_open && !game.victory);
         #[cfg(target_os = "windows")]
         if game.exit_requested {
             return;

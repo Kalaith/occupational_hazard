@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "endpoint": "https://webhatchery.au/game_analytics/api/v1/events",
+  "game": "occupational_hazard",
+  "write_key": "hs-9a2f5f74bfce9e7999d7bc5389ee897b8d5fa7bb5a5f15b5"
+}
