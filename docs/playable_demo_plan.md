@@ -229,8 +229,9 @@ after feedback demonstrates that this smaller loop is engaging.
 
 Implement phases in order, with each phase leaving a playable build. Treat the
 exit gates as go/no-go decisions before expanding scope. Split independently
-useful changes into separate validated commits. Run the required publisher after
-meaningful changes, and check whether shared runtime/input/rendering needs belong
+useful changes into separate validated commits. Publishing is a separate release
+action requiring authorization; use the local slice checks in `AGENTS.md` while
+developing. Check whether shared runtime/input/rendering needs belong
 in `macroquad-toolkit` before creating local alternatives.
 
 If the schedule tightens, reduce contract/report variety and optional feedback

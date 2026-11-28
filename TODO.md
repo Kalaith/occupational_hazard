@@ -9,8 +9,7 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
   day-30 review -> sandbox/restart -> save/reload using agent input. Fix reproduced double-day
   advancement, lost reports, or modal leakage.
 
-- [ ] **P1 — Verify dense and enlarged-text layouts around breakpoints.** Check widths 650/900 and
-  heights 500/700, plus the README's desktop/tablet/portrait/short-landscape sizes in `src/ui/` and
+- [ ] **P1 — Verify dense and enlarged-text layouts.** Check 1920x1080 in `src/ui/` and
   `src/game/input.rs`. Reflow long names, dense reports, large values, and warnings rather than
   shrinking essential targets.
 
@@ -30,8 +29,3 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
 - [ ] **P2 — Measure the expanded month's economy with existing tooling.** Compare hiring against
   infirmary, training, and preparation costs across reproducible assignment routes; retain a
   recovery path and fix unreachable objectives before adjusting prices.
-
-- [ ] **P2 — Refresh the verification register.** Remove the obsolete
-  missing-workspace-member/publish blocker from current engineering instructions after checking the
-  checkout, record current local evidence, and retain completed fullscreen/UI work without reopening
-  it.

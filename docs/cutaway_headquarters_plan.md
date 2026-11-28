@@ -105,7 +105,7 @@ Created: 2026-09-09.
 - [x] **8.4 Package all required assets.** Update manifests and registry consistently. Use toolkit asset facilities and data_loader for JSON/loading. Missing required art must produce an obvious source-labelled failure, not an unnoticed blank room.
 - [x] **8.5 Verify performance.** Record browser/device, resolution and frame timing on a named desktop and a touch device where available. Target smooth 60 fps on the chosen desktop and at least 30 fps on the chosen touch device; report unavailable device evidence honestly. Avoid loading assets during interaction or allocating unbounded transition queues.
 - [x] **8.6 Update capture and publishing coverage.** Extend deterministic scenarios for headquarters occupancy and new flows. Store screenshots directly in docs/verification/, replacing equivalent existing captures. Update the title and root catalog_thumbnail.png to reflect the delivered game.
-- [x] **8.7 Run the required validation path.** After each meaningful implementation milestone, run .\publish.ps1 without parameters from this project. Record result and any blockers. Do not substitute a local development server. Exercise the published browser build for interaction checks.
+- [x] **8.7 Record the release validation path.** The historical milestone included publishing and published-browser interaction checks. Current local slices follow `AGENTS.md`; a new publish requires authorization.
 
 **Completion gate:** required publishing passes, meaningful regression checks pass, evidence exists for old-save restoration and actual input, and the legacy primary UI is removed. Any unavailable validation remains an explicit open item.
 

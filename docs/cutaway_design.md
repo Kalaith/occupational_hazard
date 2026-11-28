@@ -80,7 +80,8 @@ The requested 70% similarity gate is a visual estimate against the three mockups
 covering composition, architectural art, palette, character scale, and panels.
 Record actual captures and differences; do not claim a numerical image metric.
 Broader regression testing is deferred until this visual gate, at the user's
-request. Required no-argument publishing follows meaningful runtime milestones.
+request. This is a historical design record; current slice validation and
+publishing authorization are governed by `AGENTS.md` and `CODE_STANDARDS.md`.
 Three unfamiliar-player sessions and physical touch-device performance require
 real participants/hardware; automated checks cannot stand in for those findings.
 

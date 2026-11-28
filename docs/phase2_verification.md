@@ -31,8 +31,9 @@ retain their original zero service target and historical result.
 
 - `cargo test --quiet`: 28 tests passed (26 unit, two integration).
 - `cargo clippy --all-targets -- -D warnings`: passed.
-- No-argument `publish.ps1`: Windows and WebGL release builds, packaging and WSL
-  preview deployment passed. This is the required validation path.
+- At that time, no-argument `publish.ps1` passed Windows and WebGL release builds,
+  packaging and WSL preview deployment. Current slice checks and publishing
+  authorization follow `AGENTS.md`.
 - Source-size integration gate covers every Rust file; all are below 800 lines.
 - Regressions cover final-day acceptance and later return, no early or duplicate
   rewards, repeat service credit, board regeneration after reload, reordered
