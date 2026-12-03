@@ -31,7 +31,6 @@ pub enum UiAction {
     ReturnSection(usize),
     ReducedMotion,
     TextSize,
-    ToggleFullscreen,
     SkipMotion,
     ReportList,
     ReportPage(usize),
@@ -50,9 +49,11 @@ pub enum UiAction {
     Cancel,
     #[cfg(target_os = "windows")]
     Exit,
-    Settings,
-    CloseSettings,
-    Title,
+    CloseOptions,
+    /// Open the shared settings page (title Settings button).
+    SharedSettings,
+    /// Open the shared Escape menu (the HUD Menu button).
+    OpenMenu,
     Tab(usize),
     Quest(usize),
     Party(usize),
@@ -64,7 +65,6 @@ pub enum UiAction {
     Report(usize),
     Promote(usize),
     CloseVictory,
-    Save,
     DismissFeedback,
 }
 
@@ -73,7 +73,7 @@ pub fn draw(game: &Game) -> Option<UiAction> {
     if game.in_title {
         return title::draw_title(game);
     }
-    if game.settings_open {
+    if game.options_open {
         return menu(game);
     }
     if game.help_page.is_some() {
@@ -95,7 +95,7 @@ fn menu(game: &Game) -> Option<UiAction> {
     let copy = &game.guild.text;
     let w = (screen_width() - 32.0).min(440.0);
     let x = (screen_width() - w) / 2.0;
-    let height = (screen_height() - 24.).min(520.);
+    let height = (screen_height() - 24.).min(250.);
     let y = (screen_height() - height) / 2.0;
     panel(Rect::new(x, y, w, height), PANEL);
     label(
@@ -104,18 +104,7 @@ fn menu(game: &Game) -> Option<UiAction> {
         26.0,
         GOLD,
     );
-    if height > 420. {
-        paragraph(
-            copy.get("menu.save_note"),
-            Rect::new(x + 20.0, y + 65.0, w - 40.0, 50.0),
-            18.0,
-            MUTED,
-        );
-    }
     for (i, (text, action)) in [
-        (copy.get("menu.save"), UiAction::Save),
-        (copy.get("menu.help"), UiAction::Help(0)),
-        (copy.get("menu.return"), UiAction::Title),
         (
             if game.hq.reduced_motion {
                 copy.get("menu.motion_reduced")
@@ -124,7 +113,6 @@ fn menu(game: &Game) -> Option<UiAction> {
             },
             UiAction::ReducedMotion,
         ),
-        (copy.get("menu.close"), UiAction::CloseSettings),
         (
             if game.hq.large_text {
                 copy.get("menu.text_large")
@@ -133,29 +121,13 @@ fn menu(game: &Game) -> Option<UiAction> {
             },
             UiAction::TextSize,
         ),
-        (
-            if game.fullscreen_active {
-                copy.get("menu.fullscreen_on")
-            } else {
-                copy.get("menu.fullscreen_off")
-            },
-            UiAction::ToggleFullscreen,
-        ),
+        (copy.get("menu.close"), UiAction::CloseOptions),
     ]
     .into_iter()
     .enumerate()
     {
         if button(
-            if height < 520. {
-                Rect::new(
-                    x + 20. + (i % 2) as f32 * ((w - 32.) / 2.),
-                    y + 104. + (i / 2) as f32 * 54.,
-                    (w - 48.) / 2.,
-                    48.,
-                )
-            } else {
-                Rect::new(x + 20., y + 152. + i as f32 * 52., w - 40., 46.)
-            },
+            Rect::new(x + 20., y + 76. + i as f32 * 52., w - 40., 46.),
             text,
             false,
         ) {

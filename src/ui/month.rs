@@ -37,7 +37,7 @@ pub fn draw_month(g: &Game) -> Option<UiAction> {
         return Some(UiAction::ReviewDetails);
     }
     if g.guild.review_pending() && button(top_action, g.guild.text.get("ui.menu_save"), false) {
-        return Some(UiAction::Settings);
+        return Some(UiAction::OpenMenu);
     }
     let counts = review
         .map(|r| crate::review::ObjectiveCounts {

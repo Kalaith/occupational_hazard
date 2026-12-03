@@ -41,7 +41,12 @@ fn reset(game: &mut Game, scene_id: &str) {
     game.has_save = scene_id == "confirm_new";
     game.in_title = matches!(scene_id, "title" | "confirm_new");
     game.confirm_new = scene_id == "confirm_new";
-    game.settings_open = matches!(scene_id, "settings" | "large_text");
+    game.options_open = matches!(scene_id, "settings" | "large_text");
+    match scene_id {
+        "pause" => macroquad_toolkit::menu::open(),
+        "shared_settings" => macroquad_toolkit::menu::open_settings(),
+        _ => macroquad_toolkit::menu::close(),
+    }
     game.hq.large_text = scene_id == "large_text";
     if game.hq.large_text {
         macroquad_toolkit::ui::set_ui_text_scale(1.15);

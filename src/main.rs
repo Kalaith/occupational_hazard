@@ -2,13 +2,14 @@
 
 use macroquad::prelude::*;
 use macroquad_toolkit::capture;
+use macroquad_toolkit::menu::{self, PauseAction};
+use macroquad_toolkit::settings::{GameSettings, SettingsFeatures};
 use occupational_hazard::game::Game;
 
 fn window_conf() -> Conf {
     let mut config =
         capture::capture_window_conf("OCCUPATIONAL_HAZARD", "Occupational Hazard", 1920, 1080);
-    // Start windowed so GameSettings can apply the saved native preference.
-    // Captures stay deterministic and windowed.
+    // Start windowed so the shared settings apply the saved preference.
     config.fullscreen = false;
     config.window_resizable = true;
     config
@@ -16,18 +17,42 @@ fn window_conf() -> Conf {
 
 #[macroquad::main(window_conf)]
 async fn main() {
+    let capture_mode = capture::capture_requested("OCCUPATIONAL_HAZARD");
+    menu::install_with_defaults(
+        "occupational_hazard",
+        SettingsFeatures {
+            fullscreen: true,
+            ..Default::default()
+        },
+        GameSettings {
+            fullscreen: !cfg!(target_arch = "wasm32"),
+            ..Default::default()
+        },
+    );
+    if capture_mode {
+        set_fullscreen(false);
+    }
+    menu::set_menu_actions(&[PauseAction {
+        id: "options",
+        label: "Options",
+    }]);
+    menu::set_pause_actions(&[
+        PauseAction {
+            id: "save",
+            label: "Save Guild",
+        },
+        PauseAction {
+            id: "help",
+            label: "Help",
+        },
+    ]);
     let mut game = Game::new().await;
 
     // The capture manifest selects deterministic title and gameplay scenes.
     if let Some(configs) = capture::CaptureConfig::all_from_env("OCCUPATIONAL_HAZARD") {
         for config in configs {
             game.begin_capture_scene(&config.scene);
-            capture::run_capture_once(&config, |dt| {
-                game.update(dt);
-                let action = game.draw();
-                game.queue_action(action);
-            })
-            .await;
+            capture::run_capture_once(&config, |dt| frame(&mut game, dt)).await;
         }
         return;
     }
@@ -47,16 +72,23 @@ async fn main() {
         if is_key_pressed(KeyCode::F3) {
             performance.toggle();
         }
-        let dt = get_frame_time().min(0.1);
+        frame(&mut game, get_frame_time().min(0.1));
+        performance.draw(&[]);
+        analytics.update(!game.in_title && !game.options_open && !game.victory && !menu::is_open());
+        next_frame().await;
+    }
+}
+
+/// One frame of the game under the shared menu.
+fn frame(game: &mut Game, dt: f32) {
+    menu::set_in_game(!game.in_title);
+    if menu::begin_frame() {
         game.update(dt);
         let action = game.draw();
         game.queue_action(action);
-        performance.draw(&[]);
-        analytics.update(!game.in_title && !game.settings_open && !game.victory);
-        #[cfg(target_os = "windows")]
-        if game.exit_requested {
-            return;
-        }
-        next_frame().await;
+        menu::end_frame();
+    }
+    while let Some(event) = menu::take_event() {
+        game.handle_menu(event);
     }
 }

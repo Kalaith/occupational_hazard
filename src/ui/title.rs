@@ -85,9 +85,15 @@ pub fn draw_title(g: &Game) -> Option<UiAction> {
         {
             return Some(UiAction::Continue);
         }
-        #[cfg(target_os = "windows")]
         if button(
             Rect::new(x + 24., controls + 110., width - 48., 44.),
+            g.guild.text.get("title.settings"),
+            false,
+        ) {
+            return Some(UiAction::SharedSettings);
+        }
+        if button(
+            Rect::new(x + 24., controls + 162., width - 48., 44.),
             g.guild.text.get("title.exit"),
             false,
         ) {

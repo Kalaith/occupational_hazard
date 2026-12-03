@@ -6,16 +6,15 @@ use crate::{
     tutorial::Lesson,
     ui::UiAction,
 };
-use macroquad::{
-    prelude::{is_key_pressed, KeyCode},
-    window::set_fullscreen,
-};
-use macroquad_toolkit::persistence;
+use macroquad_toolkit::{menu, persistence};
 
 pub(super) fn update(game: &mut Game, dt: f32) {
     game.hq.tick(dt);
-    if !game.in_title && is_key_pressed(KeyCode::Escape) {
-        game.settings_open = !game.settings_open;
+    // Escape closes the game's own sheets; otherwise it opens the shared menu.
+    if game.options_open && menu::take_escape() {
+        game.options_open = false;
+    } else if game.help_page.is_some() && menu::take_escape() {
+        game.help_page = None;
     }
     let Some(action) = game.pending.take() else {
         return;
@@ -54,13 +53,12 @@ fn apply_action(game: &mut Game, action: UiAction) -> bool {
         }
         UiAction::ReducedMotion => toggle_motion(game),
         UiAction::TextSize => toggle_text_size(game),
-        UiAction::ToggleFullscreen => toggle_fullscreen(game),
         UiAction::SkipMotion => game.hq.transition = None,
         UiAction::ReportList => game.report_detail = false,
         UiAction::ReportPage(page) => game.report_page = page,
         UiAction::Help(page) => {
             game.help_page = Some(page);
-            game.settings_open = false;
+            game.options_open = false;
         }
         UiAction::CloseHelp => game.help_page = None,
         UiAction::LessonDone(lesson) => {
@@ -91,18 +89,13 @@ fn apply_action(game: &mut Game, action: UiAction) -> bool {
             game.month_open = false;
         }
         UiAction::Purchase(purchase) => apply_purchase(game, purchase),
-        #[cfg(target_os = "windows")]
-        UiAction::Exit => game.exit_requested = true,
+        UiAction::Exit => menu::quit_game(),
+        UiAction::SharedSettings => menu::open_settings(),
+        UiAction::OpenMenu => menu::open(),
         UiAction::Start => return start_new_guild(game),
         UiAction::Cancel => game.confirm_new = false,
         UiAction::Continue => continue_guild(game),
-        UiAction::Settings => game.settings_open = true,
-        UiAction::CloseSettings => game.settings_open = false,
-        UiAction::Title => {
-            game.in_title = true;
-            game.confirm_day = false;
-            game.settings_open = false;
-        }
+        UiAction::CloseOptions => game.options_open = false,
         UiAction::Tab(tab) => open_tab(game, tab),
         UiAction::Quest(id) => select_quest(game, id),
         UiAction::Party(id) => toggle_party_member(game, id),
@@ -117,7 +110,6 @@ fn apply_action(game: &mut Game, action: UiAction) -> bool {
         UiAction::Report(id) => open_report(game, id),
         UiAction::Promote(id) => promote(game, id),
         UiAction::CloseVictory => game.victory = false,
-        UiAction::Save => game.save(),
         UiAction::DismissFeedback => game.feedback.dismiss(),
     }
     true
@@ -155,21 +147,6 @@ fn toggle_text_size(game: &mut Game) {
     game.hq.large_text = !game.hq.large_text;
     macroquad_toolkit::ui::set_ui_text_scale(if game.hq.large_text { 1.15 } else { 1.0 });
     game.save_preferences();
-}
-
-fn toggle_fullscreen(game: &mut Game) {
-    game.fullscreen_active = !game.fullscreen_active;
-    game.window_settings.fullscreen = game.fullscreen_active;
-    set_fullscreen(game.fullscreen_active);
-    if !game.capture {
-        if let Err(error) = game.window_settings.save("occupational_hazard") {
-            game.feedback.error(
-                game.guild
-                    .text
-                    .format("action.preferences_save_failed", &[("error", error)]),
-            );
-        }
-    }
 }
 
 fn apply_purchase(game: &mut Game, purchase: crate::services::Purchase) {
@@ -427,6 +404,27 @@ impl Game {
                         .format("action.preferences_save_failed", &[("error", error)]),
                 );
             }
+        }
+    }
+
+    /// React to the shared Escape menu.
+    pub fn handle_menu(&mut self, event: menu::MenuEvent) {
+        match event {
+            menu::MenuEvent::ExitToMenu => {
+                self.save();
+                self.in_title = true;
+                self.confirm_day = false;
+                self.options_open = false;
+                self.help_page = None;
+            }
+            menu::MenuEvent::SettingsApplied(_) => {}
+            menu::MenuEvent::Action("options") => self.options_open = true,
+            menu::MenuEvent::Action("save") => self.save(),
+            menu::MenuEvent::Action("help") => {
+                self.help_page = Some(0);
+                self.options_open = false;
+            }
+            menu::MenuEvent::Action(_) => {}
         }
     }
 

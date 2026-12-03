@@ -90,7 +90,7 @@ fn header(g: &Game) -> Option<UiAction> {
         g.guild.text.get("ui.menu"),
         false,
     ) {
-        action = Some(UiAction::Settings);
+        action = Some(UiAction::OpenMenu);
     }
     let advance = Rect::new(
         w - if phone { 174. } else { 238. },
