@@ -47,7 +47,6 @@ pub enum UiAction {
     Start,
     Continue,
     Cancel,
-    #[cfg(target_os = "windows")]
     Exit,
     CloseOptions,
     /// Open the shared settings page (title Settings button).

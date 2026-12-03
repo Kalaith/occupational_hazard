@@ -10,7 +10,6 @@ use crate::{
     ui::{self, UiAction},
 };
 use macroquad::prelude::*;
-#[cfg(not(target_arch = "wasm32"))]
 use macroquad_toolkit::{assets::AssetManager, persistence};
 
 fn load_preferences() -> ((bool, bool), Option<String>) {
