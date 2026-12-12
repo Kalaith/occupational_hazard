@@ -32,10 +32,10 @@ async fn main() {
     if capture_mode {
         set_fullscreen(false);
     }
-    menu::set_menu_actions(&[PauseAction {
+    menu::set_settings_page(PauseAction {
         id: "options",
-        label: "Options",
-    }]);
+        label: "Accessibility",
+    });
     menu::set_pause_actions(&[
         PauseAction {
             id: "save",

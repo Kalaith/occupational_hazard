@@ -13,6 +13,7 @@ pub(super) fn update(game: &mut Game, dt: f32) {
     // Escape closes the game's own sheets; otherwise it opens the shared menu.
     if game.options_open && menu::take_escape() {
         game.options_open = false;
+        menu::return_to_settings();
     } else if game.help_page.is_some() && menu::take_escape() {
         game.help_page = None;
     }
@@ -95,7 +96,10 @@ fn apply_action(game: &mut Game, action: UiAction) -> bool {
         UiAction::Start => return start_new_guild(game),
         UiAction::Cancel => game.confirm_new = false,
         UiAction::Continue => continue_guild(game),
-        UiAction::CloseOptions => game.options_open = false,
+        UiAction::CloseOptions => {
+            game.options_open = false;
+            menu::return_to_settings();
+        }
         UiAction::Tab(tab) => open_tab(game, tab),
         UiAction::Quest(id) => select_quest(game, id),
         UiAction::Party(id) => toggle_party_member(game, id),
