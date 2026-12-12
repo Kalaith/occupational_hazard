@@ -32,11 +32,22 @@ local builds and agent-driven input; investigation items are not confirmed bugs.
 
 ## Desktop resolution
 
-- [ ] **P2 - Verify and fix the actual 1920x1080 client area.** Check the default
-  window with a fresh profile and no size overrides. The reference is 1280x720. Check for a capture override before changing startup behavior.
-  Correct any mismatch while preserving saved choices and smaller viewports.
-  Repeat the hidden capture for `shared_settings` at 1920x1080, confirm the PNG
-  dimensions and check Settings, gameplay layout and pointer alignment.
+- [x] **Verify the existing native request without capture size overrides.** src/main.rs
+  already requests a resizable 1920x1080 window and still applies the saved fullscreen
+  preference. On this 1920x1080 display, a hidden capture with
+  OCCUPATIONAL_HAZARD_WINDOW_WIDTH and _HEIGHT unset logged a Macroquad/Win32 client
+  of 1920x1061 and outer window 1936x1100 at (0,0). The exported ui_shared_settings.png,
+  ui_large_text.png, and ui_gameplay.png are 1904x1022 by their PNG headers. These
+  measurements disagree; the capture images, which were visually reviewed, are the
+  rendered bounds to use for the screenshots. The prior 1280x720 Settings capture
+  came from the project wrapper's default dimensions, not a new window-size override.
+- [ ] **Resolve the native-window/framebuffer measurement discrepancy before claiming
+  1920x1080 is visible as a decorated client area.** Do not force an oversized window,
+  change the fullscreen default, or alter desktop settings. Settings and gameplay are
+  contained in the 1904x1022 captures. Code review confirms the title Settings button
+  and in-game toolkit Settings entry/return remain wired; actual click/apply/cancel
+  navigation and pointer hit alignment were not manually exercised in the hidden run.
+  tests/headquarters_scene.rs does not cover this desktop size or pixel-click input.
 
 ## UI Simplification
 

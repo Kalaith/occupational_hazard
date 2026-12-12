@@ -3,6 +3,7 @@
 mod actions;
 mod capture;
 mod input;
+mod settings;
 
 use crate::{
     contracts::{self, Contract},
@@ -91,7 +92,6 @@ impl Feedback {
 pub struct Game {
     pub hq: crate::headquarters::Headquarters,
     pub in_title: bool,
-    pub options_open: bool,
     pub guild: Guild,
     pub contracts: Vec<Contract>,
     pub assets: AssetManager,
@@ -145,14 +145,13 @@ impl Game {
         let (preferences, preference_notice) = load_preferences();
         let capture_mode = macroquad_toolkit::capture::capture_requested("OCCUPATIONAL_HAZARD");
         macroquad_toolkit::ui::set_ui_text_scale(if preferences.1 { 1.15 } else { 1.0 });
-        Self {
+        let game = Self {
             hq: crate::headquarters::Headquarters {
                 reduced_motion: preferences.0,
                 large_text: preferences.1,
                 ..Default::default()
             },
             in_title: true,
-            options_open: false,
             guild: Guild::new(),
             contracts: contracts::load().expect("Required guild contracts"),
             assets,
@@ -180,7 +179,9 @@ impl Game {
             help_page: None,
             capture: capture_mode,
             pending: None,
-        }
+        };
+        game.publish_settings();
+        game
     }
 
     pub fn update(&mut self, dt: f32) {
@@ -208,5 +209,6 @@ impl Game {
 
     pub fn begin_capture_scene(&mut self, scene_name: &str) {
         capture::begin(self, scene_name);
+        self.publish_settings();
     }
 }

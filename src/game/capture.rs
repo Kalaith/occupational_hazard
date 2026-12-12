@@ -28,6 +28,7 @@ fn normalized_scene(scene_name: &str) -> &str {
 }
 
 fn reset(game: &mut Game, scene_id: &str) {
+    macroquad_toolkit::menu::close();
     game.hq = Default::default();
     macroquad_toolkit::ui::set_ui_text_scale(1.0);
     game.capture = true;
@@ -39,12 +40,11 @@ fn reset(game: &mut Game, scene_id: &str) {
     game.board_page = 0;
     game.party = vec![0];
     game.has_save = scene_id == "confirm_new";
-    game.in_title = matches!(scene_id, "title" | "confirm_new");
+    game.in_title = matches!(scene_id, "title" | "confirm_new" | "settings");
     game.confirm_new = scene_id == "confirm_new";
-    game.options_open = matches!(scene_id, "settings" | "large_text");
     match scene_id {
         "pause" => macroquad_toolkit::menu::open(),
-        "shared_settings" => macroquad_toolkit::menu::open_settings(),
+        "settings" | "large_text" | "shared_settings" => macroquad_toolkit::menu::open_settings(),
         _ => macroquad_toolkit::menu::close(),
     }
     game.hq.large_text = scene_id == "large_text";

@@ -29,8 +29,6 @@ pub enum UiAction {
     Journey(usize),
     JourneyPage(usize),
     ReturnSection(usize),
-    ReducedMotion,
-    TextSize,
     SkipMotion,
     ReportList,
     ReportPage(usize),
@@ -48,7 +46,6 @@ pub enum UiAction {
     Continue,
     Cancel,
     Exit,
-    CloseOptions,
     /// Open the shared settings page (title Settings button).
     SharedSettings,
     /// Open the shared Escape menu (the HUD Menu button).
@@ -72,9 +69,6 @@ pub fn draw(game: &Game) -> Option<UiAction> {
     if game.in_title {
         return title::draw_title(game);
     }
-    if game.options_open {
-        return menu(game);
-    }
     if game.help_page.is_some() {
         return help::draw_help(game);
     }
@@ -88,60 +82,6 @@ pub fn draw(game: &Game) -> Option<UiAction> {
         return day::draw_warning(game);
     }
     headquarters::draw(game)
-}
-
-fn menu(game: &Game) -> Option<UiAction> {
-    let copy = &game.guild.text;
-    let w = (screen_width() - 32.0).min(440.0);
-    let x = (screen_width() - w) / 2.0;
-    let height = (screen_height() - 24.).min(250.);
-    let y = (screen_height() - height) / 2.0;
-    panel(Rect::new(x, y, w, height), PANEL);
-    label(
-        copy.get("menu.heading"),
-        Rect::new(x, y + 14.0, w, 44.0),
-        26.0,
-        GOLD,
-    );
-    for (i, (text, action)) in [
-        (
-            if game.hq.reduced_motion {
-                copy.get("menu.motion_reduced")
-            } else {
-                copy.get("menu.motion_full")
-            },
-            UiAction::ReducedMotion,
-        ),
-        (
-            if game.hq.large_text {
-                copy.get("menu.text_large")
-            } else {
-                copy.get("menu.text_standard")
-            },
-            UiAction::TextSize,
-        ),
-        (copy.get("menu.close"), UiAction::CloseOptions),
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        if button(
-            Rect::new(x + 20., y + 76. + i as f32 * 52., w - 40., 46.),
-            text,
-            false,
-        ) {
-            return Some(action);
-        }
-    }
-    if !game.feedback.message.is_empty() {
-        paragraph(
-            &game.feedback.message,
-            Rect::new(20.0, screen_height() - 65.0, screen_width() - 40.0, 60.0),
-            16.0,
-            GOLD,
-        );
-    }
-    None
 }
 
 fn activated(rect: Rect) -> bool {

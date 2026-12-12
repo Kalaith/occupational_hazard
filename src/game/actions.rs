@@ -10,11 +10,8 @@ use macroquad_toolkit::{menu, persistence};
 
 pub(super) fn update(game: &mut Game, dt: f32) {
     game.hq.tick(dt);
-    // Escape closes the game's own sheets; otherwise it opens the shared menu.
-    if game.options_open && menu::take_escape() {
-        game.options_open = false;
-        menu::return_to_settings();
-    } else if game.help_page.is_some() && menu::take_escape() {
+    // Help consumes Escape; otherwise the shared menu opens.
+    if game.help_page.is_some() && menu::take_escape() {
         game.help_page = None;
     }
     let Some(action) = game.pending.take() else {
@@ -52,14 +49,11 @@ fn apply_action(game: &mut Game, action: UiAction) -> bool {
                 game.hq.journey_page = 0;
             }
         }
-        UiAction::ReducedMotion => toggle_motion(game),
-        UiAction::TextSize => toggle_text_size(game),
         UiAction::SkipMotion => game.hq.transition = None,
         UiAction::ReportList => game.report_detail = false,
         UiAction::ReportPage(page) => game.report_page = page,
         UiAction::Help(page) => {
             game.help_page = Some(page);
-            game.options_open = false;
         }
         UiAction::CloseHelp => game.help_page = None,
         UiAction::LessonDone(lesson) => {
@@ -96,10 +90,6 @@ fn apply_action(game: &mut Game, action: UiAction) -> bool {
         UiAction::Start => return start_new_guild(game),
         UiAction::Cancel => game.confirm_new = false,
         UiAction::Continue => continue_guild(game),
-        UiAction::CloseOptions => {
-            game.options_open = false;
-            menu::return_to_settings();
-        }
         UiAction::Tab(tab) => open_tab(game, tab),
         UiAction::Quest(id) => select_quest(game, id),
         UiAction::Party(id) => toggle_party_member(game, id),
@@ -139,18 +129,6 @@ fn open_room(game: &mut Game, room: Room) {
             Sheet::None
         }
     });
-}
-
-fn toggle_motion(game: &mut Game) {
-    game.hq.reduced_motion = !game.hq.reduced_motion;
-    game.hq.transition = None;
-    game.save_preferences();
-}
-
-fn toggle_text_size(game: &mut Game) {
-    game.hq.large_text = !game.hq.large_text;
-    macroquad_toolkit::ui::set_ui_text_scale(if game.hq.large_text { 1.15 } else { 1.0 });
-    game.save_preferences();
 }
 
 fn apply_purchase(game: &mut Game, purchase: crate::services::Purchase) {
@@ -395,7 +373,7 @@ fn normalize_selected(game: &mut Game) {
 }
 
 impl Game {
-    fn save_preferences(&mut self) {
+    pub(super) fn save_preferences(&mut self) {
         if !self.capture {
             if let Err(error) = persistence::save_to_slot(
                 "occupational_hazard",
@@ -418,15 +396,12 @@ impl Game {
                 self.save();
                 self.in_title = true;
                 self.confirm_day = false;
-                self.options_open = false;
                 self.help_page = None;
             }
-            menu::MenuEvent::SettingsApplied(_) => {}
-            menu::MenuEvent::Action("options") => self.options_open = true,
+            menu::MenuEvent::SettingsApplied(_) => self.adopt_settings(),
             menu::MenuEvent::Action("save") => self.save(),
             menu::MenuEvent::Action("help") => {
                 self.help_page = Some(0);
-                self.options_open = false;
             }
             menu::MenuEvent::Action(_) => {}
         }

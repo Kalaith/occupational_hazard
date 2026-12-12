@@ -32,10 +32,6 @@ async fn main() {
     if capture_mode {
         set_fullscreen(false);
     }
-    menu::set_settings_page(PauseAction {
-        id: "options",
-        label: "Accessibility",
-    });
     menu::set_pause_actions(&[
         PauseAction {
             id: "save",
@@ -74,7 +70,7 @@ async fn main() {
         }
         frame(&mut game, get_frame_time().min(0.1));
         performance.draw(&[]);
-        analytics.update(!game.in_title && !game.options_open && !game.victory && !menu::is_open());
+        analytics.update(!game.in_title && !game.victory && !menu::is_open());
         next_frame().await;
     }
 }
